@@ -435,7 +435,7 @@ sapply(c(outdir_cpDNA_extraction, outdir_cpDNA_alignments, outdir_cpDNA_trimlabe
 # run CAPTUS extraction
 f_run_captus_extraction(params$exe_captus,
                         params$fn_captus_target_cpDNA, 
-                        outdir_extractions_all,
+                        outdir_assemblies,
                         outdir_cpDNA_extraction,
                         params$thread,
                         params$redo)
@@ -449,28 +449,29 @@ f_run_captus_alignment(params$exe_captus,
 
 # remove CAPTUS labels
 outdir_temp <- file.path(outdir_cpDNA_alignments, "03_trimmed", "05_naive", "04_misc_DNA", "01_matches")
+if (dir.exists(outdir_temp)) {
+    for (f in list.files(outdir_temp, pattern = "\\.fna$", full.names = FALSE)) {
+        x    <- readLines(file.path(outdir_temp, f))
+        h    <- startsWith(x, ">")
+        x[h] <- sub(" .*", "", x[h])
+        writeLines(x, con = file.path(outdir_cpDNA_trimlabels, f))
+    }
 
-for (f in list.files(outdir_temp, pattern = "\\.fna$", full.names = FALSE)) {
-  x    <- readLines(file.path(outdir_temp, f))
-  h    <- startsWith(x, ">")
-  x[h] <- sub(" .*", "", x[h])
-  writeLines(x, con = file.path(outdir_cpDNA_trimlabels, f))
+    # concatenate locus alignments
+    f_amas_dna(input_regex    = file.path(outdir_cpDNA_trimlabels, "*.fna"),
+               fn_output_aln  = file.path(outdir_cpDNA_sptree, "concatenated.out"),
+               fn_output_part = file.path(outdir_cpDNA_sptree, "partitions.nex"),
+               exe_amas       = params$exe_amas)
+    f_unknown2gap(file.path(outdir_cpDNA_sptree, "concatenated.out"),
+                  file.path(outdir_cpDNA_sptree, "concatenated.fna"))
+
+    # infer tree
+    f_iqtree2(fn_input     = file.path(outdir_cpDNA_sptree, "concatenated.fna"),
+              fn_tree      = NULL,
+              fn_partition = file.path(outdir_cpDNA_sptree, "partitions.nex"),
+              prefix       = paste0(outdir_cpDNA_sptree, "/iqtree2"),
+              thread       = params$thread,
+              is_redo      = params$redo,
+              exe_iqtree2  = params$exe_iqtree)
 }
-
-# concatenate locus alignments
-f_amas_dna(input_regex    = file.path(outdir_cpDNA_trimlabels, "*.fna"),
-           fn_output_aln  = file.path(outdir_cpDNA_sptree, "concatenated.out"),
-           fn_output_part = file.path(outdir_cpDNA_sptree, "partitions.nex"),
-           exe_amas       = params$exe_amas)
-f_unknown2gap(file.path(outdir_cpDNA_sptree, "concatenated.out"),
-              file.path(outdir_cpDNA_sptree, "concatenated.fna"))
-
-# infer tree
-f_iqtree2(fn_input     = file.path(outdir_cpDNA_sptree, "concatenated.fna"),
-          fn_tree      = NULL,
-          fn_partition = file.path(outdir_cpDNA_sptree, "partitions.nex"),
-          prefix       = paste0(outdir_cpDNA_sptree, "/iqtree2"),
-          thread       = params$thread,
-          is_redo      = params$redo,
-          exe_iqtree2  = params$exe_iqtree)
 ```
