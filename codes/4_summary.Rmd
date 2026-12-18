@@ -23,15 +23,18 @@ data.table::fwrite(df_metadata_tsv, file=fn_metadata_tsv, sep="\t", quote=F)
 
 # run taxonomic consistency test
 rmarkdown::render(file.path(params$codedir, "TaxonomicConsistencyTest", "codes", "1_main.Rmd"), 
-                  params=list(codedir           = file.path(params$codedir, "TaxonomicConsistencyTest"),
-                              prefix            = "01_tct_output",
-                              outdir            = outdir_summary,
-                              thread            = params$thread,
-                              redo              = params$redo,
-                              dir_gene_tree     = outdir_locus_tree,
+                  params=list(codedir                   = file.path(params$codedir, "TaxonomicConsistencyTest"),
+                              prefix                    = "01_tct_output",
+                              outdir                    = outdir_summary,
+                              thread                    = params$thread,
+                              redo                      = params$redo,
+                              dir_gene_tree             = outdir_locus_tree,
                               file_taxonomy_metadata    = fn_metadata_tsv,
-                              file_list_tips    = "",
-                              n_neighbour       = c(1,3,5,10),
-                              taxonomic_rank    = c("subgenus", "section")
+                              file_list_tips            = "",
+                              ignore_same_population    = FALSE,
+                              file_population_metadata  = "",
+                              n_neighbour               = c(1, 3, 5, 10),
+                              taxonomic_rank            = c("subgenus", "section"),
+                              keep_ties                 = TRUE
                               ))
 ```
