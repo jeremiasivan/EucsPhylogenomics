@@ -273,6 +273,9 @@ fn_alltrees_tre <- file.path(outdir_final_treeshrink, "alltrees.tre")
 fn_astral_tre <- file.path(outdir_final_treeshrink, "concat_qcf.tre")
 fn_astral_log <- file.path(outdir_final_treeshrink, "concat_qcf.log")
 
+fn_astral_noconstrain_tre <- file.path(outdir_final_treeshrink, "astral4.tre")
+fn_astral_noconstrain_log <- file.path(outdir_final_treeshrink, "astral4.log")
+
 # check if previous tree is provided
 if (params$fn_species_tree!="" && file.exists(params$fn_species_tree)) {
     # refine the species tree using IQ-TREE2
@@ -308,6 +311,17 @@ if (params$fn_species_tree!="" && file.exists(params$fn_species_tree)) {
 system(paste("cat",
              paste0(outdir_locus_tree, "/*.treefile"),
              ">", fn_alltrees_tre))
+
+# run ASTRAL
+if (!file.exists(fn_astral_noconstrain_tre) || params$redo) {
+    # calculate qCF using Astral4
+    f_astral4(fn_input=fn_alltrees_tre,
+              fn_tree=NULL,
+              fn_output=fn_astral_noconstrain_tre,
+              fn_log=fn_astral_noconstrain_log,
+              thread=params$thread,
+              exe_astral=params$exe_astral4)
+}
 
 # check if file exists
 if (!file.exists(fn_astral_tre) || params$redo) {
@@ -406,4 +420,57 @@ foreach (i=1:nrow(df_iqtree_input)) %dopar% {
 }
 
 stopCluster(nwcl)
+```
+
+```{r cpDNA}
+# create output directory
+outdir_cpDNA <- file.path(currentdir, "06_cpDNA")
+outdir_cpDNA_extraction <- file.path(outdir_cpDNA, "01_extraction")
+outdir_cpDNA_alignments <- file.path(outdir_cpDNA, "02_alignments")
+outdir_cpDNA_trimlabels <- file.path(outdir_cpDNA, "03_trimlabels")
+outdir_cpDNA_sptree     <- file.path(outdir_cpDNA, "04_sptree")
+sapply(c(outdir_cpDNA_extraction, outdir_cpDNA_alignments, outdir_cpDNA_trimlabels, outdir_cpDNA_sptree), function(x) {
+  if (!dir.exists(x)) { dir.create(x, recursive=T) }})
+
+# run CAPTUS extraction
+f_run_captus_extraction(params$exe_captus,
+                        params$fn_captus_target_cpDNA, 
+                        outdir_extractions_all,
+                        outdir_cpDNA_extraction,
+                        params$thread,
+                        params$redo)
+
+# run CAPTUS align
+f_run_captus_alignment(params$exe_captus,
+                       outdir_cpDNA_extraction,
+                       outdir_cpDNA_alignments,
+                       params$thread,
+                       params$redo)
+
+# remove CAPTUS labels
+outdir_temp <- file.path(outdir_cpDNA_alignments, "03_trimmed", "05_naive", "04_misc_DNA", "01_matches")
+
+for (f in list.files(outdir_temp, pattern = "\\.fna$", full.names = FALSE)) {
+  x    <- readLines(file.path(outdir_temp, f))
+  h    <- startsWith(x, ">")
+  x[h] <- sub(" .*", "", x[h])
+  writeLines(x, con = file.path(outdir_cpDNA_trimlabels, f))
+}
+
+# concatenate locus alignments
+f_amas_dna(input_regex    = file.path(outdir_cpDNA_trimlabels, "*.fna"),
+           fn_output_aln  = file.path(outdir_cpDNA_sptree, "concatenated.out"),
+           fn_output_part = file.path(outdir_cpDNA_sptree, "partitions.nex"),
+           exe_amas       = params$exe_amas)
+f_unknown2gap(file.path(outdir_cpDNA_sptree, "concatenated.out"),
+              file.path(outdir_cpDNA_sptree, "concatenated.fna"))
+
+# infer tree
+f_iqtree2(fn_input     = file.path(outdir_cpDNA_sptree, "concatenated.fna"),
+          fn_tree      = NULL,
+          fn_partition = file.path(outdir_cpDNA_sptree, "partitions.nex"),
+          prefix       = paste0(outdir_cpDNA_sptree, "/iqtree2"),
+          thread       = params$thread,
+          is_redo      = params$redo,
+          exe_iqtree2  = params$exe_iqtree)
 ```

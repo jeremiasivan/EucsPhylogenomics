@@ -235,10 +235,13 @@ f_veryfasttree <- function(fn_fasta, fn_output, thread, exe_veryfasttree) {
 f_iqtree2 <- function(fn_input, fn_tree, fn_partition, prefix, thread, is_redo, exe_iqtree2) {
     cmd_iqtree2 <- paste(exe_iqtree2,
                          "-s", fn_input,
-                         "-t", fn_tree,
                          "-p", fn_partition,
                          "--prefix", prefix,
                          "-B 1000 -T", thread, "--quiet")
+
+    if (!is.null(fn_tree) && fn_tree != "") {
+        cmd_iqtree2 <- paste(cmd_iqtree2, "-t", fn_tree)
+    }
                          
     if (is_redo) {
         cmd_iqtree2 <- paste(cmd_iqtree2, "-redo")
@@ -299,8 +302,13 @@ f_iqtree2_singlethread <- function(fn_input, prefix, is_redo, exe_iqtree2) {
 f_astral4 <- function(fn_input, fn_tree, fn_output, fn_log, thread, exe_astral) {
     cmd_astral <- paste(exe_astral,
                         "-u 2",
-                        "-i", fn_input,
-                        "-c", fn_tree,
+                        "-i", fn_input)
+    
+    if (!is.null(fn_tree) && fn_tree != "") {
+        cmd_astral <- paste(cmd_astral, "-c", fn_tree)
+    }
+    
+    cmd_astral <- paste(cmd_astral,
                         "-o", fn_output,
                         "-t", thread,
                         "2>", fn_log)

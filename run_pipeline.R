@@ -45,7 +45,9 @@ if (!file.exists(opt$config)) {
 cfg <- yaml::read_yaml(opt$config)
 
 # set required parameters
-required_fields <- c("codedir", "outdir", "fn_captus_sample_metadata", "fn_captus_target_metadata", "dir_fastq", "fn_eucs_metadata")
+required_fields <- c("codedir", "outdir",
+                     "fn_captus_sample_metadata", "fn_captus_target_metadata", "fn_captus_target_cpDNA",
+                     "dir_fastq", "fn_eucs_metadata")
 missing <- setdiff(required_fields, names(cfg))
 if (length(missing) > 0) {
   stop(paste("Missing required config fields:", paste(missing, collapse=", ")))
@@ -58,6 +60,10 @@ if (!file.exists(path.expand(cfg$fn_captus_sample_metadata))) {
 
 if (!file.exists(path.expand(cfg$fn_captus_target_metadata))) {
   stop(paste("fn_captus_target_metadata file not found:", cfg$fn_captus_target_metadata))
+}
+
+if (!file.exists(path.expand(cfg$fn_captus_target_cpDNA))) {
+  stop(paste("fn_captus_target_cpDNA file not found:", cfg$fn_captus_target_cpDNA))
 }
 
 if (!file.exists(path.expand(cfg$fn_eucs_metadata))) {
@@ -98,6 +104,7 @@ render_params <- list(
 
   fn_captus_sample_metadata = cfg$fn_captus_sample_metadata,
   fn_captus_target_metadata = cfg$fn_captus_target_metadata,
+  fn_captus_target_cpDNA    = cfg$fn_captus_target_cpDNA,
   dir_fastq                 = cfg$dir_fastq,
 
   fn_species_tree     = f_get_param(cfg$fn_species_tree, ""),

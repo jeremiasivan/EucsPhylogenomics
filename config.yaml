@@ -24,6 +24,7 @@ exe_treeshrink:   "run_treeshrink.py"   # path to TreeShrink executable
 # --- Captus Input Files ---------------------------------------
 fn_captus_sample_metadata: "/home/user/EucsPhylogenomics/files/captus_sample_metadata.tsv"   # path to Captus sample metadata (sample name + group name)
 fn_captus_target_metadata: "/home/user/EucsPhylogenomics/files/captus_target_metadata.tsv"   # path to Captus target metadata (group name + target loci)
+fn_captus_target_cpDNA   : "/home/user/EucsPhylogenomics/files/target_ptDNA_Wang2018.fasta"  # path to Captus target chloroplast DNA references
 dir_fastq: ""                                                                                # path to directory of raw FASTQ files
 
 # --- Previous Results [Optional] -------------------------------
